@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#065f46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ታሬ ቢንጎ">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>ታሬ ቢንጎ — AI Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<meta name="claude:search" content="Tare Bingo caller tool in Amharic with vertical caller board, semantic/role-based pattern solver, 4+ visual AI drawing slots, and rich graphics.">
+<style>
+:root{
+  --bg:#0b1310;
+  --bg2:#101c17;
+  --card:#15241e;
+  --card2:#1b2d26;
+  --ink:#f3faf6;
+  --mute:#9cb8aa;
+  --line:#284237;
+  --acc:#10b981;
+  --acc2:#34d399;
+  --teal:#06b6d4;
+  --gold:#f59e0b;
+  --gold2:#fde047;
+  --mi:#0d1411;
+  --hd:#065f46;
+  --hd2:#0f766e;
+  --shadow:0 16px 40px rgba(0,0,0,.42);
+  --glow:0 0 0 2px rgba(251,191,36,.55), 0 12px 32px rgba(245,158,11,.28);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="light"]{
+  --bg:#eef5f1;
+  --bg2:#e3efe8;
+  --card:#ffffff;
+  --card2:#f4f9f6;
+  --ink:#102018;
+  --mute:#526b5e;
+  --line:#cde0d5;
+  --acc:#059669;
+  --acc2:#10b981;
+  --teal:#0891b2;
+  --gold:#d97706;
+  --gold2:#fbbf24;
+  --mi:#102018;
+  --hd:#065f46;
+  --hd2:#0d9488;
+  --shadow:0 12px 30px rgba(6,95,70,.12);
+  --glow:0 0 0 3px rgba(245,158,11,.45), 0 10px 26px rgba(245,158,11,.25);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:"Noto Sans Ethiopic","Nyala","Abyssinica SIL",system-ui,sans-serif;
+  min-height:100vh;
+  background:
+    radial-gradient(900px 420px at 10% -5%, rgba(16,185,129,.22), transparent 60%),
+    radial-gradient(760px 380px at 95% 0%, rgba(6,182,212,.16), transparent 58%),
+    radial-gradient(640px 360px at 50% 100%, rgba(245,158,11,.13), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+}
+main{max-width:1080px;margin:0 auto;padding:14px 16px 56px}
+
+.page-nav{display:flex;gap:10px;margin-bottom:12px}
+.page-btn{
+  flex:1;padding:11px 16px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--card);font-weight:900;font-size:.98rem;cursor:pointer;
+  transition:transform .14s, border-color .16s, background .16s;
+}
+.page-btn.on{
+  background:linear-gradient(135deg,var(--acc),var(--teal));
+  color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(16,185,129,.32);
+}
+.page-view[hidden]{display:none}
+
+.near-banner{
+  display:none;margin-top:8px;
+  background:linear-gradient(135deg,#0ea5e9,#38bdf8);
+  color:#06202a;font-weight:900;border-radius:14px;padding:10px 14px;text-align:center;
+  box-shadow:0 0 0 2px rgba(56,189,248,.45),0 8px 22px rgba(14,165,233,.25);
+  font-size:.98rem;
+}
+.near-banner.on{display:block}
+.card.near{
+  border-color:#38bdf8;
+  box-shadow:0 0 0 2px rgba(56,189,248,.45),0 10px 24px rgba(14,165,233,.22);
+  order:-1;
+}
+.card.win{order:-2}
+.card.near .ct span{color:#38bdf8;font-weight:900}
+#cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+
+.brand{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(135deg, var(--hd), var(--hd2) 60%, #0e7490);
+  color:#fff;padding:14px 18px;border-radius:20px;margin-bottom:12px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,.16);
+}
+.brand::before{
+  content:"";position:absolute;inset:-40% -20%;
+  background:conic-gradient(from 90deg, transparent, rgba(255,255,255,.14), transparent, rgba(253,224,71,.16), transparent);
+  animation:spinSlow 14s linear infinite;pointer-events:none;
+}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.brand-left{position:relative;display:flex;align-items:center;gap:12px}
+.brand h1{font-size:1.45rem;margin:0;letter-spacing:.4px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.badge{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:#111827;font-size:.72rem;font-weight:900;padding:3px 10px;border-radius:999px;
+  box-shadow:0 4px 14px rgba(245,158,11,.35);
+}
+.brand-actions{position:relative;display:flex;gap:8px;align-items:center}
+
+button,select,input,textarea{font-family:inherit;font-size:1rem;color:var(--ink)}
+.b{
+  padding:9px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);font-weight:700;cursor:pointer;
+  transition:transform .14s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+.b:hover{transform:translateY(-1px);border-color:var(--acc2);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.b:active{transform:scale(.97)}
+.p{
+  background:linear-gradient(135deg,var(--acc),var(--teal));
+  color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(16,185,129,.32);
+}
+.gold-btn{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:#111827;border-color:transparent;font-weight:900;
+  box-shadow:0 6px 18px rgba(245,158,11,.32);
+}
+.in{
+  padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);min-width:0;outline:none;transition:border-color .15s, box-shadow .15s;
+}
+.in:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+
+#stick{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:40;
+  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:10px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line);
+}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.last{
+  width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%, #fff 0%, var(--gold2) 20%, var(--acc) 62%, var(--hd) 100%);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:900;flex:none;box-shadow:0 10px 26px rgba(16,185,129,.38);
+  border:3px solid rgba(255,255,255,.55);
+}
+.last small{font-size:.7rem;opacity:.95;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.last span{font-size:1.85rem;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.call-stat{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:74px;padding:6px 12px;border-radius:14px;
+  background:var(--card2);border:1.5px solid var(--line);
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+}
+.call-stat small{font-size:.7rem;color:var(--mute);font-weight:800}
+.call-stat strong{font-size:1.25rem;color:var(--acc2);font-weight:900;line-height:1.1}
+.pop{animation:pop .36s cubic-bezier(.18,.9,.32,1.45)}
+@keyframes pop{0%{transform:scale(.55) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
+
+.ctl{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.ctl .b{padding:8px 12px;font-size:.85rem}
+
+#board[hidden]{display:none}
+#board{
+  --bzoom:1;
+  display:grid;grid-template-columns:repeat(5,minmax(calc(52px * var(--bzoom)),1fr));
+  gap:calc(6px * var(--bzoom));
+  background:var(--card);padding:calc(10px * var(--bzoom));border-radius:18px;border:1.5px solid var(--line);
+  box-shadow:var(--shadow);overflow-x:auto;
+}
+.bcol{
+  display:flex;flex-direction:column;gap:calc(4px * var(--bzoom));min-width:calc(48px * var(--bzoom));
+  background:var(--bg2);padding:calc(6px * var(--bzoom));border-radius:12px;border:1px solid var(--line);
+}
+.bl{
+  background:linear-gradient(135deg,var(--hd),var(--hd2));color:#fff;
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  height:calc(34px * var(--bzoom));font-size:calc(1.05rem * var(--bzoom));font-weight:900;letter-spacing:.5px;
+}
+.bn{
+  height:calc(34px * var(--bzoom));padding:0;border:1px solid var(--line);border-radius:9px;
+  background:var(--card2);font-size:calc(.9rem * var(--bzoom));font-weight:800;cursor:pointer;
+  transition:transform .1s, background .15s, border-color .15s;
+}
+.bn:hover{border-color:var(--acc2);transform:translateY(-1px)}
+.bn.on{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:var(--mi);border-color:var(--gold);box-shadow:0 3px 10px rgba(245,158,11,.35);
+}
+.bn.lt{outline:3px solid var(--acc2);transform:scale(1.08);z-index:2}
+
+.ai-box{
+  margin-top:12px;
+  background:linear-gradient(145deg, color-mix(in srgb, var(--card) 92%, var(--acc) 8%), var(--card));
+  border:1.5px solid color-mix(in srgb, var(--acc2) 55%, var(--line));
+  border-radius:20px;padding:14px;box-shadow:var(--shadow);
+}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ai-title{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--acc2);font-size:1.02rem}
+.ai-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ai-tab{
+  padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);font-size:.84rem;font-weight:800;cursor:pointer;
+}
+.ai-tab.on{background:linear-gradient(135deg,var(--acc),var(--teal));color:#fff;border-color:transparent}
+
+.ai-row{display:flex;gap:8px;flex-wrap:wrap}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{
+  font-size:.78rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);cursor:pointer;font-weight:700;transition:border-color .15s, color .15s;
+}
+.chip:hover{border-color:var(--acc2);color:var(--acc2)}
+
+.slots-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.slot-btn{
+  display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--card2);font-size:.85rem;font-weight:800;cursor:pointer;
+}
+.slot-btn.active{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(251,191,36,.25)}
+.slot-dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.slot-btn.has-rule .slot-dot{background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+.slot-btn.active .slot-dot{background:var(--gold2);box-shadow:0 0 10px var(--gold2)}
+
+.draw-layout{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+@media (max-width:720px){.draw-layout{grid-template-columns:1fr}}
+
+#aiGrid{
+  display:grid;grid-template-columns:repeat(5,48px);gap:6px;
+  background:var(--bg);padding:10px;border-radius:16px;border:1px solid var(--line);
+  touch-action:none;user-select:none;
+}
+#aiGrid button{
+  height:48px;width:48px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--card);font-weight:900;font-size:1rem;cursor:pointer;
+  transition:transform .08s, background .12s, border-color .12s;
+}
+#aiGrid button.on{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  border-color:var(--gold2);color:#111827;transform:scale(1.04);
+  box-shadow:0 4px 12px rgba(245,158,11,.35);
+}
+#aiGrid button.fr{border-style:dashed;border-color:var(--acc2)}
+
+.slot-panel{
+  background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;
+  display:flex;flex-direction:column;gap:9px;
+}
+.slot-panel label{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:700;cursor:pointer}
+.fit-mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.fit-pill{
+  padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+  font-size:.82rem;font-weight:800;cursor:pointer;text-align:center;
+}
+.fit-pill.on{background:color-mix(in srgb, var(--acc) 22%, var(--card));border-color:var(--acc2);color:var(--acc2)}
+
+.slot-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.slot-tag{
+  font-size:.8rem;padding:5px 10px;border-radius:10px;
+  background:var(--bg);border:1px solid var(--line);font-weight:700;
+}
+.slot-tag.active{border-color:var(--acc2);color:var(--acc2)}
+
+#aiLog{
+  margin-top:10px;font-size:.88rem;padding:9px 12px;border-radius:12px;
+  background:var(--bg);border-left:4px solid var(--acc2);color:var(--ink);
+}
+#aiLog.err{border-left-color:#ef4444;color:#fca5a5}
+:root[data-theme="light"] #aiLog.err{color:#b91c1c}
+
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:12px 14px;margin-top:12px;box-shadow:var(--shadow);
+}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.sec{color:var(--mute);font-size:.84rem;font-weight:800;margin:14px 0 6px;letter-spacing:.2px}
+.pats{display:flex;flex-wrap:wrap;gap:6px}
+.pc{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:.88rem}
+#cgrid{display:grid;grid-template-columns:repeat(5,38px);gap:4px;margin-top:6px}
+#cgrid button{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--card2);cursor:pointer}
+#cgrid button.on{background:var(--gold);border-color:var(--gold)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opts label{display:flex;gap:8px;align-items:center}
+
+#wb{
+  display:none;margin-top:8px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:#111827;font-weight:900;border-radius:14px;padding:12px;text-align:center;
+  box-shadow:var(--glow);font-size:1.06rem;
+}
+#wb.on{display:block;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+
+.gname{font-weight:900;color:var(--acc2);font-size:.96rem;margin-top:6px}
+.gname:empty{display:none}
+.msg{color:var(--mute);font-size:.84rem;min-height:1.2em;margin-top:4px}
+
+#cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.card{
+  width:var(--cw,160px);background:var(--card);border:2px solid var(--line);
+  border-radius:16px;padding:7px;font-size:calc(var(--cw,160px)/10);
+  box-shadow:0 8px 20px rgba(0,0,0,.22);transition:transform .16s, border-color .16s, box-shadow .16s;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--acc2)}
+.card.win{border-color:var(--gold2);box-shadow:var(--glow)}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:.86em;margin-bottom:4px;padding:0 2px}
+.ct span{color:var(--mute);font-weight:800}
+.card.win .ct span{color:var(--gold2);font-weight:900}
+.x{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 2px;font-size:1em}
+.cg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.cg i,.cg u{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  border-radius:7px;font-style:normal;text-decoration:none;font-weight:800;
+}
+.cg i{background:linear-gradient(135deg,var(--hd),var(--hd2));color:#fff}
+.cg u{background:var(--card2);border:1px solid var(--line)}
+.cg u.wc{outline:2px solid var(--acc2);outline-offset:-2px}
+.cg u.m{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:#111827;border-color:var(--gold2);
+}
+
+details{
+  margin-top:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);
+}
+summary{cursor:pointer;font-weight:900}
+
+.p3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.stat-card{
+  background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.stat-card small{color:var(--mute);font-weight:800;font-size:.82rem}
+.stat-card strong{font-size:1.5rem;color:var(--acc2);font-weight:900}
+.hist-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hist-pill{
+  padding:5px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);
+  font-size:.84rem;font-weight:800;
+}
+.hist-pill.latest{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111827;border-color:transparent}
+</style>
+</head>
+<body>
+<main>
+  <header class="brand">
+    <div class="brand-left">
+      <h1>🎯 ታሬ ቢንጎ</h1>
+      <span class="badge">3-PAGE STUDIO · PWA</span>
+    </div>
+    <div class="brand-actions">
+      <button class="b gold-btn" id="installBtn" hidden style="padding:7px 12px;font-size:.84rem">📲 አፕ ጫን</button>
+      <button class="b" id="themeBtn" style="padding:7px 12px;font-size:.84rem">🌓 ገጽታ</button>
+    </div>
+  </header>
+
+  <nav class="page-nav" aria-label="ገጾች">
+    <button class="page-btn on" id="navPlay" type="button">🎮 ገጽ 1፦ የመጫወቻ ሜዳ እና ሰሌዳ</button>
+    <button class="page-btn" id="navRules" type="button">📜 ገጽ 2፦ ሕግ እና ስዕል ማስገቢያ</button>
+    <button class="page-btn" id="navStats" type="button">📊 ገጽ 3፦ ታሪክ፣ ትንተና እና ቅንብር</button>
+  </nav>
+
+  <div id="pagePlay" class="page-view">
+  <div id="stick">
+    <div class="top">
+      <div class="last" id="last"><small>የተጠራ</small><span>—</span></div>
+      <div class="call-stat" id="callStat"><small>ጥሪ ብዛት</small><strong>0 / 75</strong></div>
+      <div class="ctl">
+        <button class="b" id="snd">🔊 ድምፅ</button>
+        <button class="b" id="undo">↩ ሰርዝ</button>
+        <button class="b" id="newg">🔄 አዲስ ጨዋታ</button>
+        <button class="b" id="tgl">▲ ሰሌዳ</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:6px;margin-bottom:6px">
+      <label style="flex:1;min-width:220px;font-size:.9rem;font-weight:800">
+        🔍 የመጥሪያ ሰሌዳ ዙም፦ <span id="bzoomVal">100%</span>
+        <input type="range" id="bzoom" min="60" max="150" value="100" step="5" style="width:56%;vertical-align:middle">
+      </label>
+      <button class="b" id="bzoomReset" style="padding:6px 10px;font-size:.82rem">100%</button>
+    </div>
+    <div id="board"></div>
+    <div class="row">
+      <input class="in" id="num" type="number" inputmode="numeric" min="1" max="75" placeholder="ቁጥር በመጻፍ ጥራ (1–75)" style="flex:1">
+      <button class="b p" id="addn">ጥራ</button>
+    </div>
+    <div id="gname" class="gname"></div>
+    <div id="wb"></div>
+    <div id="nearBanner" class="near-banner"></div>
+  </div>
+  </div>
+
+  <div id="pageRules" class="page-view" hidden>
+  <section class="ai-box">
+    <div class="ai-head">
+      <div class="ai-title">🤖 AI የጨዋታ ፕሮግራም ተቀባይ እና አስፈፃሚ</div>
+      <div class="ai-tabs">
+        <button class="ai-tab" id="tabTxt">✍️ በጽሁፍ</button>
+        <button class="ai-tab on" id="tabDraw">🎨 በስዕል (4+ ማስቀመጫ)</button>
+      </div>
+    </div>
+
+    <div id="aiTextPane" hidden>
+      <div class="ai-row">
+        <input class="in" id="aiInput" placeholder="ለምሳሌ፦ 3 የቆመ 2 አግዳሚ፣ L ቅርጽ፣ 5 መስመር ፍሪ የለም፣ X፣ ጨዋታ 9" style="flex:1">
+        <button class="b p" id="aiRun">አስፈፅም</button>
+      </div>
+      <div class="ai-chips">
+        <span class="chip" data-cmd="3 የቆመ 2 አግዳሚ">3 የቆመ 2 አግዳሚ</span>
+        <span class="chip" data-cmd="5 መስመር ፍሪን የማይነካ">5 መስመር (ፍሪ የለም)</span>
+        <span class="chip" data-cmd="L ቅርጽ">L ቅርጽ</span>
+        <span class="chip" data-cmd="T ቅርጽ">T ቅርጽ</span>
+        <span class="chip" data-cmd="U ቅርጽ">U ቅርጽ</span>
+        <span class="chip" data-cmd="አራት እስኩየር">4 እስኩየር</span>
+        <span class="chip" data-cmd="መስቀል">መስቀል</span>
+        <span class="chip" data-cmd="X ቅርጽ">X ቅርጽ</span>
+        <span class="chip" data-cmd="ሙሉ ዝግ">ሙሉ ዝግ</span>
+        <span class="chip" data-cmd="3 ተመሳሳይ 2 የተለየ">3 ተመሳሳይ + 2 የተለየ</span>
+        <span class="chip" data-cmd="3 ቆመ 1 ተኛ 1 ዲያጎናል">3 ቆመ + 1 ተኛ + 1 ዲያጎናል</span>
+        <span class="chip" data-cmd="3 ተኛ 1 ቆመ 1 ዲያጎናል">3 ተኛ + 1 ቆመ + 1 ዲያጎናል</span>
+        <span class="chip" data-cmd="በየቤቱ 3 ጥሪ I ቤት 2 ጥሪ">በየቤቱ 3 ጥሪ (I=2)</span>
+        <span class="chip" data-cmd="2 ፍሪን የሚነካ 2 ፍሪን የማይነካ">2 ፍሪ የሚነካ + 2 የማይነካ</span>
+      </div>
+    </div>
+
+    <div id="aiDrawPane">
+      <div class="slots-bar" id="slotsBar"></div>
+      <div class="draw-layout">
+        <div id="aiGrid"></div>
+        <div class="slot-panel">
+          <div style="font-weight:900;color:var(--gold2)" id="slotTitle">ማስቀመጫ 1 ቅንብር</div>
+          <div class="fit-mode" id="fitModes">
+            <div class="fit-pill on" data-fit="smart">✨ ብልህ (Shift+Rot+Mir)</div>
+            <div class="fit-pill" data-fit="exact">🎯 ትክክለኛ ቦታ (Exact)</div>
+            <div class="fit-pill" data-fit="shift">↔️ ማንኛውም ቦታ (Shift)</div>
+            <div class="fit-pill" data-fit="sym">🔄 አዙር + ገልብጥ</div>
+            <div class="fit-pill" data-fit="struct">🧠 መዋቅራዊ (ተመሳሳይ+የተለየ)</div>
+          </div>
+          <label><input type="checkbox" id="slotEnabled" checked> ይህን ማስቀመጫ በጨዋታው ውስጥ አካትት (ህጎቹን ተቀበል)</label>
+          <label><input type="checkbox" id="slotRot" checked> በ4 አቅጣጫ አዙሮ ተቀበል</label>
+          <label><input type="checkbox" id="slotMir" checked> ገልብጦም ተቀበል (መስታወት)</label>
+          <label><input type="checkbox" id="slotShift" checked> በካርቴላው ላይ በማንኛውም ቦታ ይግጠም</label>
+          <select class="in" id="slotFree">
+            <option value="any">ፍሪ (★)፦ ምንም ገደብ የለም</option>
+            <option value="touch">ፍሪን የሚነካ ብቻ</option>
+            <option value="not">ፍሪን የማይነካ ብቻ</option>
+          </select>
+          <div class="row" style="margin-top:2px">
+            <button class="b gold-btn" id="aiApplyAll" style="flex:1">✅ ሁሉንም ሕጎች አስፈፅም</button>
+            <button class="b" id="aiClearSlot">🗑 አጽዳ</button>
+            <button class="b" id="aiAddSlot">＋ ማስቀመጫ</button>
+          </div>
+        </div>
+      </div>
+      <div class="slot-summary" id="slotSummary"></div>
+    </div>
+
+    <div id="aiLog">AI ዝግጁ ነው። 4+ የስዕል ማስቀመጫዎችን ተጠቅመው ቅርጾችን ይሳሉ፤ ሁሉም ሕጎች በአንድ ላይ ይሰራሉ።</div>
+  </section>
+
+  <div class="panel">
+    <div class="sec" style="margin-top:0">የጨዋታ ፕሮግራም</div>
+    <select class="in" id="game" style="width:100%"></select>
+    <div class="row">
+      <button class="b" id="gprev">◀ ቀዳሚ</button>
+      <button class="b p" id="gnext" style="flex:1">ቀጣይ ጨዋታ ▶</button>
+    </div>
+    <div id="own" hidden>
+      <div class="sec">የጨዋታ ዓይነት (ትዕዛዝ) — ከአንድ በላይ ይምረጡ፤ አንዱ ሲሞላ ያሸንፋል</div>
+      <div id="pats" class="pats"></div>
+      <select class="in" id="free" style="width:100%;margin-top:8px">
+        <option value="any">ፍሪ፦ ምንም ገደብ የለም</option>
+        <option value="touch">ፍሪን የሚነካ ቅርጽ ብቻ</option>
+        <option value="not">ፍሪን የማይነካ ቅርጽ ብቻ</option>
+      </select>
+      <div class="msg" id="pinfo"></div>
+      <div id="cust" hidden>
+        <div class="msg">የሚጠቆሩትን ቦታዎች ይንኩ፦</div>
+        <div id="cgrid"></div>
+        <div class="opts">
+          <label><input type="checkbox" id="orot"> አዙሮ ተቀበል (በ4 አቅጣጫ)</label>
+          <label><input type="checkbox" id="omir"> ገልብጦም ተቀበል (መስታወት)</label>
+          <label><input type="checkbox" id="osh"> በካርቴላው ላይ በማንኛውም ቦታ ተቀበል</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div id="pageStats" class="page-view" hidden>
+    <div class="panel">
+      <div class="sec" style="margin-top:0">📊 የጨዋታ ትንተና እና ድምር</div>
+      <div class="p3-grid">
+        <div class="stat-card"><small>የተጠሩ ቁጥሮች</small><strong id="p3CalledCount">0 / 75</strong></div>
+        <div class="stat-card"><small>የተመረጡ ካርቴላዎች</small><strong id="p3CardCount">0</strong></div>
+        <div class="stat-card"><small>አሸናፊ ካርቴላዎች</small><strong id="p3WinCount">0</strong></div>
+        <div class="stat-card"><small>1 ቀረው (Near)</small><strong id="p3NearCount">0</strong></div>
+      </div>
+      <div class="sec">🕒 የተጠሩ ቁጥሮች ቅደም ተከተል</div>
+      <div id="p3History" class="hist-list"></div>
+      <div class="sec">💾 ሪፖርት እና ቅንብር</div>
+      <div class="row">
+        <button class="b p" id="p3ExportTxt" type="button">📄 የጥሪ ዝርዝር አውርድ (.txt)</button>
+        <button class="b" id="p3CopyCalls" type="button">📋 ጥሪዎችን ቅዳ</button>
+        <button class="b" id="p3ResetAll" type="button">⚠️ ሁሉንም ዳታ አጽዳ</button>
+      </div>
+      <div class="msg" id="p3Msg"></div>
+    </div>
+  </div>
+
+  <div class="sec">የተመረጡ ካርቴላዎች (በሰሌዳው ላይ የሚታዩ)</div>
+  <div class="row">
+    <label style="flex:1;min-width:180px">🔍 የካርቴላ ዙም፦ <span id="sizeVal">160px</span> <input type="range" id="size" min="70" max="460" step="5" style="width:60%;vertical-align:middle"></label>
+    <input class="in" id="flt" placeholder="በቁጥር ፈልግ" style="width:120px">
+    <label><input type="checkbox" id="onlyw"> አሸናፊ ብቻ</label>
+  </div>
+
+  <details>
+    <summary>＋ ካርቴላ ጨምር</summary>
+    <div class="row">
+      <input class="in" id="rc" type="number" min="1" max="524" value="10" style="width:80px">
+      <button class="b" id="addr">በዘፈቀደ ጨምር</button>
+    </div>
+    <div class="sec">ካርቴላ ቁጥር በመምረጥ ጨምር (1–524፣ ለምሳሌ 1, 5, 20-30)</div>
+    <div class="row">
+      <input class="in" id="lids" placeholder="ካርቴላ ቁጥሮች" style="flex:1">
+      <button class="b p" id="addl">ጨምር</button>
+      <button class="b" id="alll">ሁሉንም 524</button>
+    </div>
+    <div class="msg" id="lmsg"></div>
+    <div class="sec">ወይም የራስዎን ካርቴላ ቁጥሮች ይለጥፉ (24 ወይም 25 ቁጥሮች፣ በረድፍ ወይም በዓምድ)</div>
+    <input class="in" id="cname" placeholder="የካርቴላ ቁጥር/ስም" style="width:100%;margin-bottom:6px">
+    <textarea class="in" id="ctext" rows="3" style="width:100%" placeholder="ለምሳሌ፦ 4 17 33 52 68 11 ..."></textarea>
+    <div class="row">
+      <button class="b" id="addc">ካርቴላውን ጨምር</button>
+      <button class="b" id="clrc">ሁሉንም ካርቴላ አጥፋ</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="sec">ወይም ካርቴላ ከፋይል አስገባ / አውርድ (.pdf / .json / .txt / .csv)</div>
+    <div class="row">
+      <input type="file" id="cfile" accept=".pdf,.json,.txt,.csv" style="flex:1;min-width:180px">
+      <button class="b p" id="impf" type="button">📂 ፋይል አስገባ</button>
+      <button class="b" id="expf" type="button">💾 ካርቴላዎችን አውርድ</button>
+    </div>
+    <div class="msg" id="fmsg"></div>
+  </details>
+
+  <div id="cards"></div>
+</main>
+
+<script>
+// PWA Install prompt + Service Worker registration
+(function(){
+  var deferredPrompt = null;
+  var btn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if(btn) btn.hidden = false;
+  });
+  if(btn){
+    btn.addEventListener("click", function(){
+      if(!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function(){
+        deferredPrompt = null;
+        btn.hidden = true;
+      });
+    });
+  }
+  if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+    var swCode = [
+      "const CACHE='tare-bingo-v13-pwa';",
+      "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html'])).then(()=>self.skipWaiting()))});",
+      "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
+      "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});return res;}).catch(()=>r)))});"
+    ].join("");
+    var blob = new Blob([swCode], {type:"application/javascript"});
+    var swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(function(){});
+  }
+})();
+
+var L=["B","I","N","G","O"],K="tare_bingo_v10";
+var S={cards:[],called:[],pat:"line",custom:[],sound:true,size:160,next:1};
+try{
+  var sv=JSON.parse(localStorage.getItem(K)) || JSON.parse(localStorage.getItem("tare_bingo_v3")) || JSON.parse(localStorage.getItem("bingo_caller_v2"));
+  if(sv&&sv.cards)S=sv;
+}catch(e){}
+if(!S.pats)S.pats=[S.pat||"line"];
+if(S.game===undefined)S.game=0;
+if(!S.custom||S.custom.length!=25){S.custom=[];for(var q=0;q<25;q++)S.custom.push(false)}
+
+function makeSlot(name, enabled){
+  return {name:name,enabled:!!enabled,grid:Array(25).fill(false),rot:true,mir:true,shift:true,free:"any",fit:"smart"};
+}
+var slots=[makeSlot("ስዕል 1", true),makeSlot("ስዕል 2", false),makeSlot("ስዕል 3", false),makeSlot("ስዕል 4", false)];
+var curSlot=0, prevWin={}, aiOverride=null, aiLabel="", $=function(i){return document.getElementById(i)};
+var prevNear={};
+
+function showPage(which){
+  $("pagePlay").hidden=(which!=="play");
+  $("pageRules").hidden=(which!=="rules");
+  $("pageStats").hidden=(which!=="stats");
+  $("navPlay").classList.toggle("on",which==="play");
+  $("navRules").classList.toggle("on",which==="rules");
+  $("navStats").classList.toggle("on",which==="stats");
+  if(which==="stats") renderPage3();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("navPlay").onclick=function(){showPage("play")};
+$("navRules").onclick=function(){showPage("rules")};
+$("navStats").onclick=function(){showPage("stats")};
+
+function renderPage3(){
+  var A=alts(), w=winners(), nearCnt=0;
+  S.cards.forEach(function(cd){var inf=info(cd,A);if(!inf.w && inf.left===1) nearCnt++;});
+  if($("p3CalledCount")) $("p3CalledCount").textContent=S.called.length+" / 75";
+  if($("p3CardCount")) $("p3CardCount").textContent=String(S.cards.length);
+  if($("p3WinCount")) $("p3WinCount").textContent=String(Object.keys(w).length);
+  if($("p3NearCount")) $("p3NearCount").textContent=String(nearCnt);
+  var hl=$("p3History");
+  if(hl){
+    if(!S.called.length){
+      hl.innerHTML='<span class="msg">እስካሁን የተጠራ ቁጥር የለም።</span>';
+    }else{
+      var hh="";
+      S.called.forEach(function(n, idx){
+        var col=L[Math.floor((n-1)/15)];
+        var isLast=(idx===S.called.length-1);
+        hh+='<span class="hist-pill'+(isLast?" latest":"")+'">#'+(idx+1)+' '+col+'-'+n+'</span>';
+      });
+      hl.innerHTML=hh;
+    }
+  }
+}
+
+$("p3ExportTxt").onclick=function(){
+  var lines=S.called.map(function(n,i){return (i+1)+". "+L[Math.floor((n-1)/15)]+"-"+n});
+  var blob=new Blob([lines.join("\n")||"ምንም ጥሪ የለም"],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="tare_bingo_calls.txt";
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},100);
+  $("p3Msg").textContent="የጥሪ ዝርዝር ወርዷል ✓";
+};
+$("p3CopyCalls").onclick=function(){
+  var txt=S.called.map(function(n){return L[Math.floor((n-1)/15)]+"-"+n}).join(", ");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){$("p3Msg").textContent="ተቀድቷል ✓";},function(){$("p3Msg").textContent=txt||"ባዶ";});
+  }else{$("p3Msg").textContent=txt||"ባዶ";}
+};
+$("p3ResetAll").onclick=function(){
+  if(!confirm("ሁሉንም የተጠሩ ቁጥሮች እና ካርቴላዎች ማጥፋት ይፈልጋሉ?"))return;
+  S.called=[];S.cards=[];prevWin={};prevNear={};
+  render(true);renderPage3();
+  $("p3Msg").textContent="ሁሉም ተጸድቷል ✓";
+};
+
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function say(t){if(!S.sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+function sayq(t){if(!S.sound||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+function beep(){if(!S.sound)return;try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(a.currentTime+.35)}catch(e){}}
+function has(n){return S.called.indexOf(n)>-1}
+function M(c,r){return 1<<(r*5+c)}
+
+$("themeBtn").onclick=function(){
+  var root=document.documentElement;
+  if(root.getAttribute("data-theme")==="light")root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme","light");
+};
+
+var ROW=[],COL=[],DG=[0,0],SQ=[],FULL=(1<<25)-1;
+(function(){
+  for(var i=0;i<5;i++){
+    var a=0,b=0;
+    for(var j=0;j<5;j++){a|=M(j,i);b|=M(i,j)}
+    ROW.push(a);COL.push(b);DG[0]|=M(i,i);DG[1]|=M(4-i,i)
+  }
+  for(var r=0;r<4;r++)for(var c=0;c<4;c++)SQ.push(M(c,r)|M(c+1,r)|M(c,r+1)|M(c+1,r+1))
+})();
+function choose(arr,k){var out=[];(function rec(st,cur){if(cur.length==k){out.push(cur.slice());return}for(var i=st;i<arr.length;i++){cur.push(arr[i]);rec(i+1,cur);cur.pop()}})(0,[]);return out}
+function unions(arr,k){return choose(arr,k).map(function(g){return g.reduce(function(a,b){return a|b},0)})}
+function prod(groups){var res=[0];groups.forEach(function(g){var n=[];res.forEach(function(x){g.forEach(function(y){n.push(x|y)})});res=n});return res}
+function uniq(a){var s={},o=[];a.forEach(function(x){if(!s[x]){s[x]=1;o.push(x)}});return o}
+function dil(m){var o=0;for(var r=0;r<5;r++)for(var c=0;c<5;c++)if(m>>(r*5+c)&1)for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var rr=r+dr,cc=c+dc;if(rr>=0&&rr<5&&cc>=0&&cc<5)o|=M(cc,rr)}return o}
+function apart(a,b){return(dil(a)&b)==0}
+var ALL12=ROW.concat(COL,DG),NOFREE=[ROW[0],ROW[1],ROW[3],ROW[4],COL[0],COL[1],COL[3],COL[4]];
+function maskWhere(f){var m=0;for(var r=0;r<5;r++)for(var c=0;c<5;c++)if(f(c,r))m|=M(c,r);return m}
+
+var RULES={
+  n12:function(k){return function(){return uniq(unions(ALL12,k))}},
+  nfree:function(k){return function(){return uniq(unions(NOFREE,k))}},
+  cr:function(nc,nr,nd){return function(){var g=[];if(nc)g.push(unions(COL,nc));if(nr)g.push(unions(ROW,nr));if(nd)g.push(unions(DG,nd));return uniq(prod(g))}},
+  same:function(k){return function(){return uniq(unions(COL,k).concat(unions(ROW,k)))}},
+  diff4:function(){return uniq(prod([COL,ROW,DG,SQ]))},
+  cross:function(){return[ROW[2]|COL[2]]},
+  halfDiag:function(){return[maskWhere(function(c,r){return c>=r}),maskWhere(function(c,r){return c<=r}),maskWhere(function(c,r){return c+r<=4}),maskWhere(function(c,r){return c+r>=4})]},
+  halfAny:function(){return RULES.halfDiag().concat([ROW[0]|ROW[1]|ROW[2],ROW[2]|ROW[3]|ROW[4],COL[0]|COL[1]|COL[2],COL[2]|COL[3]|COL[4]])},
+  sq4:function(){var o=[];choose(SQ,4).forEach(function(g){for(var i=0;i<4;i++)for(var j=i+1;j<4;j++)if(!apart(g[i],g[j]))return;o.push(g[0]|g[1]|g[2]|g[3])});return uniq(o)},
+  dsq:function(){var o=[];DG.forEach(function(d){choose(SQ,2).forEach(function(p){if(apart(p[0],p[1])&&apart(d,p[0])&&apart(d,p[1]))o.push(d|p[0]|p[1])})});return uniq(o)},
+  full:function(){return[FULL]},
+  z:function(){return[ROW[0]|ROW[4]|DG[1]]},
+  o:function(){return[maskWhere(function(c,r){return c==0||c==4||r==0||r==4})]},
+  tsq:function(){var T=[ROW[0]|COL[2],ROW[4]|COL[2],COL[0]|ROW[2],COL[4]|ROW[2]];return uniq(prod([T,SQ]))},
+  dd2:function(){return uniq(prod([[DG[0]|DG[1]],unions(ROW.concat(COL),2)]))},
+  L:function(){return[COL[0]|ROW[4],COL[4]|ROW[4],COL[0]|ROW[0],COL[4]|ROW[0]]},
+  T:function(){return[ROW[0]|COL[2],ROW[4]|COL[2],COL[0]|ROW[2],COL[4]|ROW[2]]},
+  U:function(){return[COL[0]|COL[4]|ROW[4],COL[0]|COL[4]|ROW[0],ROW[0]|ROW[4]|COL[0],ROW[0]|ROW[4]|COL[4]]},
+  H:function(){return[COL[0]|COL[4]|ROW[2],COL[0]|COL[4]|ROW[2]]}
+};
+
+var GAMES=[
+  ["5 መስመር በተፈለገው",RULES.n12(5)],["3 የቆመ 3 አግዳሚ",RULES.cr(3,3,0)],["አራት የተለያየ 1ቋሚ፣ 1አግዳሚ፣ 1ዲያጎናል፣ 1እስኩየር",RULES.diff4],
+  ["8 መስመር በተፈለገው",RULES.n12(8)],["3 መስመር የቆመ / የተኛ",RULES.same(3)],["መስቀል በትልቁ",RULES.cross],
+  ["ግማሽ ቢንጎ በዲያጎናል ብቻ",RULES.halfDiag],["6 መስመር በተፈለገው",RULES.n12(6)],["አራት እስኩየር የማይገናኝ",RULES.sq4],
+  ["ሙሉ ዝግ",RULES.full],["3 የተለያየ 1 የቆመ 1 አግዳሚ 1 ዲያጎናል",RULES.cr(1,1,1)],["ግማሽ ቢንጎ በተፈለገው",RULES.halfAny],
+  ["Z በትልቁ",RULES.z],["ሁለት ዲያጎናል እና ሁለት መስመር",RULES.dd2],["T በቅልቁ በተፈለገው እና 1 እስኩየር",RULES.tsq],
+  ["5 መስመር በተፈለገው",RULES.n12(5)],["1 ዲያጎናል እና 2 እስኩየር የማይገናኛ",RULES.dsq],["4 አንዳይነት ወይ የቆመ ወይ አግዳሚ",RULES.same(4)],
+  ["7 መስመር በተፈለገው",RULES.n12(7)],["ሙሉ ዝግ",RULES.full],["2 የቆመ 2 አግዳሚ",RULES.cr(2,2,0)],
+  ["5 መስመር ፍሪን የማይነካ",RULES.nfree(5)],["O በትልቁ",RULES.o],["4 መስመር በተፈለገው",RULES.n12(4)],
+  ["2 የቆመ 2 አግዳሚ 2 ዲያጎናል",RULES.cr(2,2,2)],["3 መስመር በተፈለገው",RULES.n12(3)],["ሙሉ ዝግ",RULES.full]
+];
+
+var gCache={};
+function gAlts(i){if(!gCache[i])gCache[i]=GAMES[i][1]();return gCache[i]}
+
+function slotMasks(sl){
+  var u=[];
+  for(var r=0;r<5;r++)for(var c=0;c<5;c++)if(sl.grid[r*5+c])u.push([c,r]);
+  if(!u.length)return [];
+  if(sl.fit !== "exact"){var sem = semanticMasksFromSlot(sl);if(sem && sem.length) return sem;}
+  var res=[],seen={},all=[u];
+  function add(cs){
+    var m=0;cs.forEach(function(q){m|=M(q[0],q[1])});
+    if(sl.free==="touch" && !(m & M(2,2)))return;
+    if(sl.free==="not" && (m & M(2,2)))return;
+    if(!seen[m]){seen[m]=1;res.push(m)}
+  }
+  if(sl.fit==="exact"){add(u);return res;}
+  var shapes=[u];
+  if(sl.mir)shapes.push(u.map(function(q){return[4-q[0],q[1]]}));
+  shapes.forEach(function(s0){
+    var t=s0;
+    for(var i=0;i<(sl.rot?4:1);i++){all.push(t);t=t.map(function(q){return[4-q[1],q[0]]});}
+  });
+  var doShift=(sl.fit==="shift" || sl.fit==="smart" || sl.shift);
+  all.forEach(function(t){
+    if(!doShift){add(t);return}
+    var xs=t.map(function(q){return q[0]}),ys=t.map(function(q){return q[1]});
+    var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+    for(var dx=-x0;dx<=4-x1;dx++)for(var dy=-y0;dy<=4-y1;dy++)add(t.map(function(q){return[q[0]+dx,q[1]+dy]}));
+  });
+  return res;
+}
+
+function allActiveSlotMasks(){
+  var combined=[],seen={};
+  slots.forEach(function(sl){
+    if(!sl.enabled)return;
+    slotMasks(sl).forEach(function(m){if(!seen[m]){seen[m]=1;combined.push(m)}});
+  });
+  return combined;
+}
+
+function semanticMasksFromSlot(sl){
+  var base = 0;
+  for(var r=0;r<5;r++)for(var c=0;c<5;c++)if(sl.grid[r*5+c])base|=M(c,r);
+  if(!base)return [];
+  var rowCount = 0, colCount = 0, diagCount = 0;
+  ROW.forEach(function(x){if((base&x)===x)rowCount++});
+  COL.forEach(function(x){if((base&x)===x)colCount++});
+  DG.forEach(function(x){if((base&x)===x)diagCount++});
+  var out = [], seen = {};
+  function pushMask(m){
+    if(sl.free==="touch" && !(m & M(2,2)))return;
+    if(sl.free==="not" && (m & M(2,2)))return;
+    if(!seen[m]){seen[m]=1;out.push(m)}
+  }
+  if(rowCount || colCount || diagCount){
+    var groups = [];
+    if(rowCount)  groups.push(unions(ROW, Math.min(5, rowCount)));
+    if(colCount)  groups.push(unions(COL, Math.min(5, colCount)));
+    if(diagCount) groups.push(unions(DG,  Math.min(2, diagCount)));
+    prod(groups).forEach(pushMask);
+    return out;
+  }
+  return structuralMasksFromSlot(sl);
+}
+
+function structuralMasksFromSlot(sl){
+  var base = 0;
+  for(var r=0;r<5;r++)for(var c=0;c<5;c++)if(sl.grid[r*5+c])base|=M(c,r);
+  if(!base)return [];
+  var colsHit=[], rowsHit=[];
+  COL.forEach(function(x,i){if((base&x)===x)colsHit.push(i)});
+  ROW.forEach(function(x,i){if((base&x)===x)rowsHit.push(i)});
+  var totalLines = colsHit.length + rowsHit.length;
+  var out=[], seen={};
+  function pushMask(m){
+    if(sl.free==="touch" && !(m & M(2,2)))return;
+    if(sl.free==="not" && (m & M(2,2)))return;
+    if(!seen[m]){seen[m]=1;out.push(m)}
+  }
+  if(totalLines === 5){
+    if(colsHit.length === 3){prod([unions(COL, 3), ROW, DG]).forEach(pushMask);return out;}
+    if(rowsHit.length === 3){prod([unions(ROW, 3), COL, DG]).forEach(pushMask);return out;}
+  }
+  slotMasks(Object.assign({}, sl, {fit:"smart", rot:true, mir:true, shift:true, free:"any"})).forEach(pushMask);
+  return out;
+}
+
+function alts(){
+  if(aiOverride && aiOverride.length) return aiOverride;
+  var slotM=allActiveSlotMasks();
+  if(slotM.length) return slotM;
+  if(S.game>=0&&GAMES[S.game])return gAlts(S.game);
+  var a=[];(S.pats||[]).forEach(function(p){a=a.concat(altsOne(p).map(toMask))});return a
+}
+
+function gnm(){
+  var slotM=allActiveSlotMasks();
+  if(S.houseReq){
+    $("own").hidden=true;
+    $("gname").textContent="🤖 AI · በየቤቱ ጥሪ (B:"+S.houseReq.B+", I:"+S.houseReq.I+", N:"+S.houseReq.N+", G:"+S.houseReq.G+", O:"+S.houseReq.O+")";
+    return;
+  }
+  if(aiOverride){
+    $("own").hidden=true;
+    $("gname").textContent="🤖 AI · "+aiLabel+" ("+aiOverride.length+" ቅርጾች)";
+    return;
+  }
+  if(slotM.length){
+    $("own").hidden=true;
+    var activeNames=slots.filter(function(s){return s.enabled && s.grid.some(Boolean)}).map(function(s){return s.name});
+    $("gname").textContent="🎨 የስዕል ሕጎች ("+activeNames.join(" + ")+") · "+slotM.length+" ቅርጾች";
+    return;
+  }
+  var g=S.game>=0&&GAMES[S.game];
+  $("own").hidden=!!g;
+  $("game").value=String(g?S.game:-1);
+  $("gname").textContent=g?"ጨዋታ "+(S.game+1)+"/"+GAMES.length+" · "+GAMES[S.game][0]:""
+}
+
+function renderSlotsUI(){
+  var bar=$("slotsBar"), h="";
+  slots.forEach(function(sl,i){
+    var hasCells=sl.grid.some(Boolean);
+    h+='<button class="slot-btn'+(i===curSlot?" active":"")+(sl.enabled&&hasCells?" has-rule":"")+'" data-s="'+i+'">'
+      +'<span class="slot-dot"></span>'+esc(sl.name)+(sl.enabled&&hasCells?" ✓":"")+'</button>';
+  });
+  bar.innerHTML=h;
+  var sl=slots[curSlot];
+  $("slotTitle").textContent=sl.name+" ቅንብር ("+sl.grid.filter(Boolean).length+" ሳጥን)";
+  $("slotEnabled").checked=sl.enabled;$("slotRot").checked=sl.rot;$("slotMir").checked=sl.mir;$("slotShift").checked=sl.shift;$("slotFree").value=sl.free;
+  [].forEach.call($("fitModes").querySelectorAll(".fit-pill"),function(p){p.classList.toggle("on", p.getAttribute("data-fit")===sl.fit);});
+  var btns=$("aiGrid").querySelectorAll("button");
+  for(var i=0;i<25;i++)btns[i].classList.toggle("on", !!sl.grid[i]);
+  var sum=$("slotSummary"), sh="";
+  slots.forEach(function(s){
+    var c=s.grid.filter(Boolean).length, m=s.enabled?slotMasks(s).length:0;
+    sh+='<div class="slot-tag'+(s.enabled&&c?" active":"")+'">'+esc(s.name)+': '+(s.enabled?(c?c+" ሳጥን → "+m+" ቅርጽ":"ባዶ"):"ጠፍቷል")+'</div>';
+  });
+  sum.innerHTML=sh;
+}
+
+$("slotsBar").onclick=function(e){var b=e.target.closest("[data-s]");if(!b)return;curSlot=+b.getAttribute("data-s");renderSlotsUI();};
+$("aiAddSlot").onclick=function(){var n=slots.length+1;slots.push(makeSlot("ስዕል "+n, true));curSlot=slots.length-1;renderSlotsUI();setAiLog("➕ አዲስ የስዕል ማስቀመጫ (ስዕል "+n+") ተጨምሯል።");};
+$("slotEnabled").onchange=function(){slots[curSlot].enabled=this.checked;aiOverride=null;renderSlotsUI();render(false)};
+$("slotRot").onchange=function(){slots[curSlot].rot=this.checked;aiOverride=null;renderSlotsUI();render(false)};
+$("slotMir").onchange=function(){slots[curSlot].mir=this.checked;aiOverride=null;renderSlotsUI();render(false)};
+$("slotShift").onchange=function(){slots[curSlot].shift=this.checked;aiOverride=null;renderSlotsUI();render(false)};
+$("slotFree").onchange=function(){slots[curSlot].free=this.value;aiOverride=null;renderSlotsUI();render(false)};
+$("fitModes").onclick=function(e){
+  var p=e.target.closest(".fit-pill");if(!p)return;
+  var mode=p.getAttribute("data-fit"), sl=slots[curSlot];
+  sl.fit=mode;
+  if(mode==="exact"){sl.rot=false;sl.mir=false;sl.shift=false;}
+  else if(mode==="shift"){sl.rot=false;sl.mir=false;sl.shift=true;}
+  else if(mode==="sym"){sl.rot=true;sl.mir=true;sl.shift=false;}
+  else{sl.rot=true;sl.mir=true;sl.shift=true;}
+  aiOverride=null;renderSlotsUI();render(false);
+};
+$("aiClearSlot").onclick=function(){slots[curSlot].grid.fill(false);aiOverride=null;renderSlotsUI();render(false);setAiLog(slots[curSlot].name+" ጸድቷል።");};
+$("aiApplyAll").onclick=function(){
+  aiOverride=null;var total=0, activeCount=0;
+  slots.forEach(function(s){if(s.enabled && s.grid.some(Boolean)){activeCount++;total+=slotMasks(s).length;}});
+  if(!activeCount){setAiLog("እባክዎ ቢያንስ በአንድ የስዕል ማስቀመጫ ላይ ቅርጽ ይሳሉ።",true);return;}
+  setAiLog("✅ ከ"+activeCount+" ማስቀመጫዎች ሁሉም ሕጎች ተቀባይነት አግኝተዋል ("+total+" የሚገጥሙ ቅርጾች)።");
+  renderSlotsUI();render(false);
+};
+
+$("tabTxt").onclick=function(){this.classList.add("on");$("tabDraw").classList.remove("on");$("aiTextPane").hidden=false;$("aiDrawPane").hidden=true;};
+$("tabDraw").onclick=function(){this.classList.add("on");$("tabTxt").classList.remove("on");$("aiTextPane").hidden=true;$("aiDrawPane").hidden=false;};
+
+(function(){
+  var g=$("aiGrid"),h="";
+  for(var i=0;i<25;i++){var isFr=(i===12);h+='<button data-i="'+i+'" class="'+(isFr?"fr":"")+'">'+(isFr?"★":"")+'</button>';}
+  g.innerHTML=h;
+  var dragging=false,paintVal=true;
+  function setCell(btn,val){
+    var idx=+btn.getAttribute("data-i");
+    slots[curSlot].grid[idx]=val;slots[curSlot].enabled=true;aiOverride=null;
+    btn.classList.toggle("on",val);renderSlotsUI();
+  }
+  g.addEventListener("pointerdown",function(e){var btn=e.target.closest("button");if(!btn)return;e.preventDefault();dragging=true;paintVal=!slots[curSlot].grid[+btn.getAttribute("data-i")];setCell(btn,paintVal);});
+  g.addEventListener("pointermove",function(e){if(!dragging)return;var el=document.elementFromPoint(e.clientX,e.clientY);var btn=el&&el.closest&&el.closest("#aiGrid button");if(btn)setCell(btn,paintVal);});
+  window.addEventListener("pointerup",function(){dragging=false});
+})();
+
+function setAiLog(msg,isErr){var el=$("aiLog");el.textContent=msg;el.className=isErr?"err":"";}
+function runAI(raw){
+  var t=(raw||"").trim().toLowerCase();
+  if(!t){setAiLog("እባክዎ የጨዋታ ትዕዛዝ ይጻፉ።",true);return;}
+  t=t.replace(/አንድ/g,"1").replace(/ሁለት/g,"2").replace(/ሶስት|ሦስት/g,"3").replace(/አራት/g,"4").replace(/አምስት/g,"5").replace(/ስድስት/g,"6").replace(/ሰባት/g,"7").replace(/ስምንት/g,"8").replace(/(\d)([^\d\s])/g,"$1 $2");
+  var gm=t.match(/(?:ጨዋታ|game)\s*(\d+)/);
+  if(gm){var idx=parseInt(gm[1],10)-1;if(idx>=0&&idx<GAMES.length){aiOverride=null;S.game=idx;setAiLog("✅ ጨዋታ "+(idx+1)+" ተመርጧል።");render(false);return}}
+  if(/ሙሉ|ዝግ|full|blackout/.test(t)){aiOverride=RULES.full();aiLabel="ሙሉ ዝግ";setAiLog("✅ ሙሉ ዝግ ተግብሯል።");render(false);return}
+  if(/ማዕዘን|ማእዘን|corner/.test(t)){aiOverride=[M(0,0)|M(4,0)|M(0,4)|M(4,4)];aiLabel="4 ማዕዘን";setAiLog("✅ 4 ማዕዘን ተግብሯል።");render(false);return}
+  if(/መስቀል|plus|\+/.test(t)){aiOverride=RULES.cross();aiLabel="መስቀል";setAiLog("✅ መስቀል ተግብሯል።");render(false);return}
+  if(/\bx\b|ኤክስ/.test(t)){aiOverride=[DG[0]|DG[1]];aiLabel="X ቅርጽ";setAiLog("✅ X ቅርጽ ተግብሯል።");render(false);return}
+  if(/\bz\b|ዜድ/.test(t)){aiOverride=RULES.z();aiLabel="Z ቅርጽ";setAiLog("✅ Z ቅርጽ ተግብሯል።");render(false);return}
+  if(/\bo\b|ክፈፍ|frame/.test(t)){aiOverride=RULES.o();aiLabel="O ቅርጽ";setAiLog("✅ O ቅርጽ ተግብሯል።");render(false);return}
+  if(/\bl\b|ኤል/.test(t)){aiOverride=RULES.L();aiLabel="L ቅርጽ";setAiLog("✅ L ቅርጽ ተግብሯል።");render(false);return}
+  if(/\bt\b|ቲ/.test(t)){aiOverride=RULES.T();aiLabel="T ቅርጽ";setAiLog("✅ T ቅርጽ ተግብሯል።");render(false);return}
+  if(/\bu\b|ዩ/.test(t)){aiOverride=RULES.U();aiLabel="U ቅርጽ";setAiLog("✅ U ቅርጽ ተግብሯል።");render(false);return}
+  if(/እስኩየር|ስኩዌር|square/.test(t)){aiOverride=RULES.sq4();aiLabel="4 እስኩየር";setAiLog("✅ 4 እስኩየር ተግብሯል።");render(false);return}
+  var nc=0,nr=0,nd=0;
+  var mc=t.match(/(\d+)\s*(?:የቆመ|ቋሚ|ዓምድ|col)/);if(mc)nc=Math.min(5,parseInt(mc[1],10));
+  var mr=t.match(/(\d+)\s*(?:አግዳሚ|የተኛ|ረድፍ|row)/);if(mr)nr=Math.min(5,parseInt(mr[1],10));
+  var md=t.match(/(\d+)\s*(?:ዲያጎናል|ሰያፍ|diag)/);if(md)nd=Math.min(2,parseInt(md[1],10));
+  if(nc||nr||nd){aiOverride=RULES.cr(nc,nr,nd)();aiLabel=(nc?nc+" የቆመ ":"")+(nr?nr+" አግዳሚ ":"")+(nd?nd+" ዲያጎናል":"");setAiLog("✅ "+aiLabel+" ተግብሯል።");render(false);return}
+  var ml=t.match(/(\d+)\s*(?:መስመር|line)/);
+  if(ml){var k=Math.min(8,Math.max(1,parseInt(ml[1],10)));var nf=/የማይነካ|ያለ\s*ፍሪ|ፍሪ\s*የለም|no\s*free/.test(t);aiOverride=nf?RULES.nfree(k)():RULES.n12(k)();aiLabel=k+" መስመር";setAiLog("✅ "+aiLabel+" ተግብሯል።");render(false);return}
+  if(/3\s*ተመሳሳይ.*2\s*የተለየ|3\s*ቆመ.*1\s*ተኛ.*1\s*ዲያጎናል/.test(t)){
+    aiOverride = uniq(prod([unions(COL,3), ROW, DG]).concat(prod([unions(ROW,3), COL, DG])));
+    aiLabel = "3 ተመሳሳይ + 2 የተለየ (ቆመ/ተኛ + ዲያጎናል)";
+    setAiLog("✅ "+aiLabel+" ("+aiOverride.length+" ጥምረት) ተግብሯል።");render(false);return;
+  }
+  if(/3\s*ተኛ.*1\s*ቆመ.*1\s*ዲያጎናል/.test(t)){
+    aiOverride = uniq(prod([unions(ROW,3), COL, DG]));
+    aiLabel = "3 የተኛ + 1 የቆመ + 1 ዲያጎናል";
+    setAiLog("✅ "+aiLabel+" ("+aiOverride.length+" ጥምረት) ተግብሯል።");render(false);return;
+  }
+  if(/በየቤቱ|ቤት.*ጥሪ|b\s*i\s*n\s*g\s*o|ጥሪዎች/.test(t)){
+    var defN=3, mdAll=t.match(/በየቤቱ\s*(\d+)/);
+    if(mdAll) defN=Math.min(5,Math.max(1,parseInt(mdAll[1],10)));
+    var req={B:defN,I:defN,N:defN,G:defN,O:defN};
+    var bM=t.match(/ b\s*(?:ቤት)?\s*(\d+)/); if(bM) req.B=Math.min(5,parseInt(bM[1],10));
+    var iM=t.match(/ i\s*(?:ቤት)?\s*(\d+)/); if(iM) req.I=Math.min(5,parseInt(iM[1],10));
+    var nM=t.match(/ n\s*(?:ቤት)?\s*(\d+)/); if(nM) req.N=Math.min(4,parseInt(nM[1],10));
+    var gM=t.match(/ g\s*(?:ቤት)?\s*(\d+)/); if(gM) req.G=Math.min(5,parseInt(gM[1],10));
+    var oM=t.match(/ o\s*(?:ቤት)?\s*(\d+)/); if(oM) req.O=Math.min(5,parseInt(oM[1],10));
+    aiOverride=null;S.houseReq=req;
+    aiLabel="በየቤቱ ጥሪ (B:"+req.B+", I:"+req.I+", N:"+req.N+", G:"+req.G+", O:"+req.O+")";
+    setAiLog("✅ "+aiLabel+" ተግብሯል።");render(false);return;
+  }
+  if(/(?:2.*ፍሪን.*የሚነካ|2.*ፍሪ.*የሚነካ).*(?:2.*የማይነካ|2.*ፍሪ.*የማይነካ)/.test(t) || (/ፍሪን\s*የሚነካ/.test(t) && /ፍሪን\s*የማይነካ/.test(t))){
+    var fTouch=ALL12.filter(function(m){return (m & M(2,2))!==0});
+    var fNot=ALL12.filter(function(m){return (m & M(2,2))===0});
+    var nt=2, nn=2, mt=t.match(/(\d+)\s*ፍሪን?\s*የሚነካ/), mn=t.match(/(\d+)\s*ፍሪን?\s*የማይነካ/);
+    if(mt) nt=Math.min(4,Math.max(1,parseInt(mt[1],10)));
+    if(mn) nn=Math.min(4,Math.max(1,parseInt(mn[1],10)));
+    S.houseReq=null;aiOverride=uniq(prod([unions(fTouch,nt), unions(fNot,nn)]));
+    aiLabel=nt+" ፍሪን የሚነካ + "+nn+" ፍሪን የማይነካ";
+    setAiLog("✅ "+aiLabel+" ("+aiOverride.length+" ጥምረት) ተግብሯል።");render(false);return;
+  }
+  setAiLog("ትዕዛዙ በጽሁፍ አልተለየም፤ ወይም «🎨 በስዕል» ይጠቀሙ።",true);
+}
+$("aiRun").onclick=function(){runAI($("aiInput").value)};
+$("aiInput").onkeydown=function(e){if(e.key==="Enter")$("aiRun").click()};
+[].forEach.call(document.querySelectorAll(".chip"),function(ch){ch.onclick=function(){$("aiInput").value=ch.getAttribute("data-cmd");runAI($("aiInput").value)}});
+
+function altsOne(p){
+  var a=[],i,c,r,d1=[],d2=[];
+  function row(r){var x=[];for(var c=0;c<5;c++)x.push([c,r]);return x}
+  function col(c){var x=[];for(var r=0;r<5;r++)x.push([c,r]);return x}
+  for(i=0;i<5;i++){d1.push([i,i]);d2.push([i,4-i])}
+  if(p=="line"||p=="row")for(i=0;i<5;i++)a.push(row(i));
+  if(p=="line"||p=="col")for(i=0;i<5;i++)a.push(col(i));
+  if(p=="line"||p=="diag"){a.push(d1);a.push(d2)}
+  if(p=="corners")a.push([[0,0],[4,0],[0,4],[4,4]]);
+  if(p=="x")a.push(d1.concat(d2));
+  if(p=="plus")a.push(row(2).concat(col(2)));
+  if(p=="full"){var f=[];for(c=0;c<5;c++)for(r=0;r<5;r++)f.push([c,r]);a.push(f)}
+  if(p=="custom"){var u=[];for(r=0;r<5;r++)for(c=0;c<5;c++)if(S.custom[r*5+c])u.push([c,r]);if(u.length)a=a.concat(variants(u))}
+  var fr=S.free||"any";if(fr!="any")a=a.filter(function(al){var t=al.some(function(q){return q[0]==2&&q[1]==2});return fr=="touch"?t:!t});
+  return a
+}
+function variants(u){
+  var res=[],seen={},all=[],shapes=[u];
+  function add(cs){var k=cs.map(function(q){return q[0]*5+q[1]}).sort(function(a,b){return a-b}).join(",");if(!seen[k]){seen[k]=1;res.push(cs)}}
+  if(S.mir)shapes.push(u.map(function(q){return[4-q[0],q[1]]}));
+  shapes.forEach(function(s0){var t=s0;for(var i=0;i<(S.rot?4:1);i++){all.push(t);t=t.map(function(q){return[4-q[1],q[0]]})}});
+  all.forEach(function(t){
+    if(!S.shift){add(t);return}
+    var xs=t.map(function(q){return q[0]}),ys=t.map(function(q){return q[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+    for(var dx=-x0;dx<=4-x1;dx++)for(var dy=-y0;dy<=4-y1;dy++)add(t.map(function(q){return[q[0]+dx,q[1]+dy]}))
+  });
+  return res
+}
+function pinfo(){var n=alts().length;$("pinfo").textContent=n?"የሚታወቁ ቅርጾች ብዛት፦ "+n:"ከዚህ ምርጫ ጋር የሚሄድ ቅርጽ የለም"}
+function mk(cd,c,r){return(c==2&&r==2)||has(cd.n[c][r])}
+function toMask(al){var m=0;al.forEach(function(q){m|=1<<(q[1]*5+q[0])});return m}
+function pop(x){var n=0;while(x){x&=x-1;n++}return n}
+function cardMask(cd){var m=0;for(var c=0;c<5;c++)for(var r=0;r<5;r++)if((c==2&&r==2)||has(cd.n[c][r]))m|=1<<(r*5+c);return m}
+function info(cd,A){
+  if(S.houseReq){
+    var req=S.houseReq, left=0, alt=0;
+    for(var c=0;c<5;c++){
+      var need=req[L[c]]||0, got=0;
+      for(var r=0;r<5;r++){if(c===2&&r===2) continue;if(has(cd.n[c][r])){got++;alt|=M(c,r);}}
+      if(got<need) left+=(need-got);
+    }
+    return {w:left===0, left:left, alt:alt};
+  }
+  if(!A.length)return{w:false,left:"—"};
+  var m0=cardMask(cd),best=99,ba=0;
+  for(var i=0;i<A.length;i++){var l=pop(A[i]&~m0);if(l<best){best=l;ba=A[i];if(!l)break}}
+  return{w:best==0,left:best,alt:ba}
+}
+function winners(){var A=alts(),w={};S.cards.forEach(function(cd){if(info(cd,A).w)w[cd.id]=cd.name});return w}
+
+function drawBoard(){
+  var h="",last=S.called[S.called.length-1];
+  for(var c=0;c<5;c++){
+    h+='<div class="bcol"><b class="bl">'+L[c]+"</b>";
+    for(var i=1;i<=15;i++){var n=c*15+i;h+='<button class="bn'+(has(n)?" on":"")+(n==last?" lt":"")+'" data-n="'+n+'">'+n+"</button>"}
+    h+="</div>";
+  }
+  $("board").innerHTML=h;
+  var l=S.called.length?S.called[S.called.length-1]:0, lastEl=$("last");
+  lastEl.innerHTML=l?"<small>"+L[Math.floor((l-1)/15)]+"</small><span>"+l+"</span>":"<small>የተጠራ</small><span>—</span>";
+  if(l){lastEl.classList.remove("pop");void lastEl.offsetWidth;lastEl.classList.add("pop");}
+  var cs=$("callStat");
+  if(cs)cs.innerHTML="<small>ጥሪ ብዛት</small><strong>"+S.called.length+" / 75</strong>";
+}
+
+function drawCards(){
+  var A=alts(),w=winners(),ft=$("flt").value.trim().toLowerCase(),ow=$("onlyw").checked,h="",names=[],nearNames=[],nearMap={};
+  var ordered=S.cards.slice().sort(function(a,b){
+    var ia=info(a,A), ib=info(b,A);
+    return (ia.w?0:(ia.left===1?1:2))-(ib.w?0:(ib.left===1?1:2));
+  });
+  ordered.forEach(function(cd){
+    var inf=info(cd,A), isNear=(!inf.w && inf.left===1);
+    if(inf.w)names.push(cd.name);
+    if(isNear){nearNames.push(cd.name);nearMap[cd.id]=cd.name;}
+    if(ft&&String(cd.name).toLowerCase().indexOf(ft)<0)return;
+    if(ow&&!inf.w&&!isNear)return;
+    var statusTxt=inf.w?"🏆 ቢንጎ":(isNear?"⚡ 1 ቀረው":"ቀሪ "+inf.left);
+    h+='<div class="card'+(inf.w?" win":"")+(isNear?" near":"")+'"><div class="ct"><b>'+esc(cd.name)+"</b><span>"+statusTxt+'</span><button class="x" data-x="'+cd.id+'">✕</button></div><div class="cg">';
+    L.forEach(function(x){h+="<i>"+x+"</i>"});
+    for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+      var m=mk(cd,c,r),wc=(inf.w||isNear)&&(inf.alt>>(r*5+c)&1);
+      h+='<u class="'+(m?"m":"")+(wc?" wc":"")+'">'+((c==2&&r==2)?"★":cd.n[c][r])+"</u>"
+    }
+    h+="</div></div>"
+  });
+  $("cards").innerHTML=h||'<div class="msg">ምንም ካርቴላ የለም። "ካርቴላ ጨምር" ይጠቀሙ።</div>';
+  $("cards").style.setProperty("--cw",S.size+"px");
+  var wb=$("wb");
+  if(names.length){wb.className="on";wb.textContent="🏆 ታሬ ቢንጎ! አሸናፊ ካርቴላ፦ "+names.join("፣ ")}else wb.className="";
+  var nb=$("nearBanner");
+  if(nearNames.length){nb.className="near-banner on";nb.textContent="⚡ 1 ቀረው (ወደፊት መጥተዋል)፦ "+nearNames.join("፣ ");}else nb.className="near-banner";
+  return {w:w, near:nearMap}
+}
+
+function render(silent){
+  drawBoard();var res=drawCards();var w=res.w;var nr=res.near;pinfo();gnm();
+  if(!$("pageStats").hidden) renderPage3();
+  if(!silent){
+    var nNear=Object.keys(nr).filter(function(k){return!prevNear[k]&&!prevWin[k]});
+    if(nNear.length){setTimeout(function(){sayq("One left! Card "+nNear.map(function(k){return nr[k]}).join(", "))},180)}
+    var nw=Object.keys(w).filter(function(k){return!prevWin[k]});
+    if(nw.length){
+      beep();
+      try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+      setTimeout(function(){sayq("Tare Bingo! Card "+nw.map(function(k){return w[k]}).join(", "))},300)
+    }
+  }
+  prevWin=w;prevNear=nr;save()
+}
+function call(n){
+  if(!(n>=1&&n<=75))return;
+  var i=S.called.indexOf(n);
+  if(i>-1){S.called.splice(i,1);render(true);return}
+  S.called.push(n);say(L[Math.floor((n-1)/15)]+", "+n);render(false)
+}
+function rndCard(){var n=[];for(var c=0;c<5;c++){var p=[];for(var i=1;i<=15;i++)p.push(c*15+i);p.sort(function(){return Math.random()-.5});n.push(p.slice(0,5))}n[2][2]=0;return n}
+function addCard(n,name){S.cards.push({id:Date.now()+"_"+Math.random().toString(36).slice(2,6),name:name||String(S.next++),n:n})}
+function parseCard(t){
+  var v=(t.match(/\d+/g)||[]).map(Number);if(v.length==24)v.splice(12,0,0);if(v.length!=25)return null;
+  function ok(n){for(var c=0;c<5;c++)for(var r=0;r<5;r++){if(c==2&&r==2)continue;var x=n[c][r];if(x<c*15+1||x>c*15+15)return false}return true}
+  var byRow=[[],[],[],[],[]],byCol=[[],[],[],[],[]];
+  for(var i=0;i<25;i++){byRow[i%5].push(v[i]);byCol[Math.floor(i/5)].push(v[i])}
+  if(ok(byCol)){byCol[2][2]=0;return byCol}if(ok(byRow)){byRow[2][2]=0;return byRow}return null
+}
+
+$("board").onclick=function(e){var n=e.target.getAttribute&&e.target.getAttribute("data-n");if(n)call(+n)};
+$("addn").onclick=function(){var v=parseInt($("num").value);$("num").value="";if(v>=1&&v<=75)call(v);$("num").focus()};
+$("num").onkeydown=function(e){if(e.key==="Enter")$("addn").click()};
+$("undo").onclick=function(){S.called.pop();render(true)};
+$("newg").onclick=function(){if(S.called.length&&!confirm("አዲስ ጨዋታ ይጀመር? የተጠሩ ቁጥሮች ይጠፋሉ።"))return;S.called=[];render(true)};
+$("snd").onclick=function(){S.sound=!S.sound;$("snd").textContent=S.sound?"🔊 ድምፅ":"🔇 ድምፅ የለም";save()};
+
+var PATS=[["line","ማንኛውም መስመር"],["row","ረድፍ"],["col","ዓምድ"],["diag","ሰያፍ"],["corners","አራቱ ማዕዘን"],["x","X ቅርጽ"],["plus","+ ቅርጽ"],["full","ሙሉ ካርቴላ"],["custom","የራሴ ቅርጽ"]];
+function drawPats(){var h="";PATS.forEach(function(p){h+='<label class="pc"><input type="checkbox" value="'+p[0]+'"'+(S.pats.indexOf(p[0])>-1?" checked":"")+"> "+p[1]+"</label>"});$("pats").innerHTML=h;$("cust").hidden=S.pats.indexOf("custom")<0}
+$("pats").onchange=function(){aiOverride=null;var v=[];[].forEach.call($("pats").querySelectorAll("input"),function(i){if(i.checked)v.push(i.value)});S.pats=v;$("cust").hidden=v.indexOf("custom")<0;render(false)};
+$("tgl").onclick=function(){var b=$("board");b.hidden=!b.hidden;this.textContent=b.hidden?"▼ ሰሌዳ":"▲ ሰሌዳ"};
+$("free").onchange=function(){aiOverride=null;S.free=this.value;render(false)};
+$("orot").onchange=function(){aiOverride=null;S.rot=this.checked;render(false)};
+$("omir").onchange=function(){aiOverride=null;S.mir=this.checked;render(false)};
+$("osh").onchange=function(){aiOverride=null;S.shift=this.checked;render(false)};
+(function(){var h='<option value="-1">የራሴ ምርጫ (ቅርጾችን ራስዎ ይምረጡ)</option>';GAMES.forEach(function(g,i){h+='<option value="'+i+'">'+(i+1)+". "+g[0]+"</option>"});$("game").innerHTML=h})();
+$("game").onchange=function(){S.houseReq=null;aiOverride=null;aiLabel="";S.game=+this.value;render(false)};
+$("gprev").onclick=function(){S.houseReq=null;aiOverride=null;aiLabel="";S.game=Math.max(0,S.game-1);render(false)};
+$("gnext").onclick=function(){if(S.called.length&&!confirm("ወደ ቀጣይ ጨዋታ ይሂድ? የተጠሩ ቁጥሮች ይጠፋሉ።"))return;S.houseReq=null;aiOverride=null;aiLabel="";S.called=[];prevWin={};S.game=Math.min(GAMES.length-1,S.game+1);render(true)};
+$("size").oninput=function(){S.size=+this.value;$("sizeVal").textContent=S.size+"px";$("cards").style.setProperty("--cw",S.size+"px");save()};
+$("flt").oninput=drawCards;$("onlyw").onchange=drawCards;
+$("addr").onclick=function(){var k=Math.min(500,Math.max(1,parseInt($("rc").value)||1));for(var i=0;i<k;i++)addCard(rndCard());render(false)};
+$("addc").onclick=function(){
+  var c=parseCard($("ctext").value);
+  if(!c){$("msg").textContent="ቁጥሮቹ ትክክል አይደሉም፦ 24 ወይም 25 ቁጥሮች መሆን አለባቸው።";return}
+  addCard(c,$("cname").value.trim());$("ctext").value="";$("cname").value="";$("msg").textContent="ተጨምሯል ✓";render(false)
+};
+
+// የካርቴላ ቤተ-መጽሐፍት (524) ከዋናው ፋይል ጋር ተመሳሳይ ስለሆነ እዚህም ይሰራል
+var MAXC=524;
+function pad(i){return("00"+i).slice(-3)}
+function parseIds(t){var o=[],m=t.match(/\d+(\s*[-–]\s*\d+)?/g)||[];m.forEach(function(x){var p=x.split(/[-–]/).map(Number),a=p[0],b=p.length>1?p[1]:p[0];if(a>b){var z=a;a=b;b=z}for(var i=a;i<=b;i++)if(i>=1&&i<=MAXC&&o.indexOf(i)<0)o.push(i)});return o}
+function addIds(ids){var have={},k=0;S.cards.forEach(function(c){have[c.name]=1});ids.forEach(function(i){var nm=pad(i);if(have[nm])return;addCard(rndCard(),nm);k++});$("lmsg").textContent=ids.length?k+" ካርቴላ ተጨምሯል":"ቁጥር ያስገቡ (1–524)";render(false)}
+$("addl").onclick=function(){addIds(parseIds($("lids").value));$("lids").value=""};
+$("alll").onclick=function(){if(!confirm("ሁሉንም 524 ካርቴላ ይጨመሩ?"))return;var a=[];for(var i=1;i<=MAXC;i++)a.push(i);addIds(a)};
+$("clrc").onclick=function(){if(S.cards.length&&!confirm("ሁሉም ካርቴላዎች ይጥፉ?"))return;S.cards=[];render(true)};
+$("cards").onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute("data-x");if(!id)return;S.cards=S.cards.filter(function(c){return c.id!=id});render(true)};
+
+(function(){
+  var h="";for(var i=0;i<25;i++)h+='<button data-i="'+i+'" class="'+(S.custom[i]?"on":"")+'"></button>';
+  $("cgrid").innerHTML=h;
+  $("cgrid").onclick=function(e){var i=e.target.getAttribute("data-i");if(i===null)return;aiOverride=null;S.custom[i]=!S.custom[i];e.target.className=S.custom[i]?"on":"";render(false)}
+})();
+drawPats();renderSlotsUI();$("free").value=S.free||"any";$("orot").checked=!!S.rot;$("omir").checked=!!S.mir;$("osh").checked=!!S.shift;if(!S.bzoom)S.bzoom=100;
+function applyBoardZoom(){
+  var z=(S.bzoom||100)/100;
+  $("board").style.setProperty("--bzoom",z);$("bzoom").value=S.bzoom;$("bzoomVal").textContent=S.bzoom+"%";
+}
+$("bzoom").oninput=function(){S.bzoom=+this.value;applyBoardZoom();save()};
+$("bzoomReset").onclick=function(){S.bzoom=100;applyBoardZoom();save()};
+applyBoardZoom();
+$("size").value=S.size;$("sizeVal").textContent=S.size+"px";
+$("snd").textContent=S.sound?"🔊 ድምፅ":"🔇 ድምፅ የለም";
+
+function importCardsFromText(txt, fileName){
+  var added=0, skipped=0, have={};
+  S.cards.forEach(function(c){have[String(c.name)]=1});
+  var trimmed=(txt||"").trim();
+  if(!trimmed){$("fmsg").textContent="ፋይሉ ባዶ ነው።";return;}
+  if(trimmed[0]==="["||trimmed[0]==="{"){
+    try{
+      var data=JSON.parse(trimmed), list=Array.isArray(data)?data:(Array.isArray(data.cards)?data.cards:[]);
+      list.forEach(function(item){
+        if(!item)return;
+        var nm=String(item.name||item.id||"").trim(), grid=item.n||item.grid||item.numbers;
+        if(Array.isArray(grid)&&grid.length===5&&Array.isArray(grid[0])){
+          if(!nm)nm=String(S.next++);if(have[nm]){skipped++;return;}
+          grid[2][2]=0;addCard(grid,nm);have[nm]=1;added++;
+        }else if(typeof item==="string"||Array.isArray(item)){
+          var parsed=parseCard(Array.isArray(item)?item.join(" "):item);
+          if(parsed){if(!nm)nm=String(S.next++);if(have[nm]){skipped++;return;}addCard(parsed,nm);have[nm]=1;added++;}
+        }
+      });
+    }catch(err){$("fmsg").textContent="የJSON ፋይሉ ትክክል አይደለም።";return;}
+  }else{
+    trimmed.split(/\r?\n/).forEach(function(line){
+      var ln=line.trim();if(!ln)return;
+      var nm="", numPart=ln;
+      if(ln.indexOf(":")>-1){var sp=ln.split(":");nm=sp[0].trim();numPart=sp.slice(1).join(" ");}
+      var c=parseCard(numPart);
+      if(c){if(!nm)nm=String(S.next++);if(have[nm]){skipped++;return;}addCard(c,nm);have[nm]=1;added++;}
+    });
+  }
+  $("fmsg").textContent="ከ"+(fileName||"ፋይል")+"፦ "+added+" ካርቴላ ተጨምሯል"+(skipped?" ("+skipped+" የነበሩ ተዘልለዋል)":"")+" ✓";
+  render(false);
+}
+
+function importCardsFromPDF(file){
+  if(typeof pdfjsLib==="undefined"){$("fmsg").textContent="PDF አንባቢው አልተጫነም።";return;}
+  $("fmsg").textContent="PDF በመነበብ ላይ ነው...";
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var typed=new Uint8Array(e.target.result);
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    pdfjsLib.getDocument({data:typed}).promise.then(function(pdf){
+      var allText=[], done=0;
+      for(var p=1;p<=pdf.numPages;p++){
+        (function(pn){
+          pdf.getPage(pn).then(function(page){
+            page.getTextContent().then(function(tc){
+              allText[pn-1]=tc.items.map(function(it){return it.str}).join(" ");
+              done++;
+              if(done===pdf.numPages){
+                var nums=(allText.join(" ").match(/\d+/g)||[]).map(Number).filter(function(x){return x>=1&&x<=75}), added=0;
+                for(var k=0;k+23<nums.length;k+=24){
+                  var c=parseCard(nums.slice(k,k+24).join(" "));
+                  if(!c&&k+24<nums.length){c=parseCard(nums.slice(k,k+25).join(" "));if(c)k++;}
+                  if(c){addCard(c,String(S.next++));added++;}
+                }
+                if(!added) importCardsFromText(allText.join("\n"),file.name);
+                else{$("fmsg").textContent="ከPDF ("+file.name+")፦ "+added+" ካርቴላ ተጨምሯል ✓";render(false);}
+              }
+            });
+          });
+        })(p);
+      }
+    }).catch(function(){$("fmsg").textContent="PDF ፋይሉን መክፈት አልተቻለም።";});
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+$("impf").onclick=function(){
+  var inp=$("cfile");
+  if(!inp.files||!inp.files.length){$("fmsg").textContent="እባክዎ መጀመሪያ ፋይል ይምረጡ።";return;}
+  var file=inp.files[0];
+  if(/\.pdf$/i.test(file.name)||file.type==="application/pdf"){importCardsFromPDF(file);inp.value="";return;}
+  var reader=new FileReader();
+  reader.onload=function(e){importCardsFromText(e.target.result, file.name);inp.value="";};
+  reader.readAsText(file,"utf-8");
+};
+
+$("expf").onclick=function(){
+  if(!S.cards.length){$("fmsg").textContent="የሚወርድ ካርቴላ የለም።";return;}
+  var blob=new Blob([JSON.stringify(S.cards.map(function(c){return{name:c.name,n:c.n}}),null,2)],{type:"application/json;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tare_bingo_cards.json";
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},100);
+  $("fmsg").textContent=S.cards.length+" ካርቴላዎች በ tare_bingo_cards.json ወርደዋል ✓";
+};
+
+render(true);
+</script>
+</body>
+</html>
